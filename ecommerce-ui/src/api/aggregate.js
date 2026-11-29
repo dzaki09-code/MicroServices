@@ -3,27 +3,17 @@
 // Tidak ada satu pun service yanng tahu bentuk dat gabungan ini, jadi frontend
 // yang harus memanggil satu per satu lalau menyatukannya sendiri 
 
+import { request } from './http'
 import { getCart } from './cartApi'
-import { getProduct, getProducts } from './productApi'
+import { getProduct } from './productApi'
 import { getProductReviews } from './reviewApi'
 
 //Daftar produk beserta ringkasan rating
 //1 panggilan ke product-service, lalu 1 panggilan ke review-service untuk SETIAP produk
 
 export async function getProductsWithRating() {
-    const products = await getProducts()
-
-    return Promise.all(
-        products.map(async (product) => {
-            try {
-                const { summary } = await getProductReviews(product.id)
-                return { ...product, rating: summary }
-            } catch {
-                //review-service bermasalah, produk tetap ditampilkan, hanya rating-nya kosong.
-                return { ...product, rating: null }
-            }
-        }),
-    )
+    const response = await request(import.meta.env.VITE_PRODUCT_URL, '/catalog')
+    return response.data
 }
 
 export async function getProductDetail(productId) {

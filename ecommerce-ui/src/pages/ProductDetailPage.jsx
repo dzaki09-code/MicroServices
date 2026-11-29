@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProductDetail } from '../api/aggregate'
 import { addToCart } from '../api/cartApi'
-import { deleteReview } from '../api/reviewApi'
 import AsyncView from '../components/AsyncView'
 import ReviewForm from '../components/ReviewForm'
 import StarRating from '../components/StarRating'
@@ -21,8 +20,6 @@ export default function ProductDetailPage({ userId, onCartChange }) {
 
   const [quantity, setQuantity] = useState('1')
   const [cartMessage, setCartMessage] = useState(null)
-  const [reviewActionError, setReviewActionError] = useState(null)
-  const [deletingReviewId, setDeletingReviewId] = useState(null)
 
   async function handleAddToCart() {
     const amount = Math.max(1, Number(quantity) || 1)
@@ -38,22 +35,6 @@ export default function ProductDetailPage({ userId, onCartChange }) {
         type: 'error',
         text: describeError(err),
       })
-    }
-  }
-
-  async function handleDeleteReview(review) {
-    if (!window.confirm('Yakin ingin menghapus ulasan ini?')) return
-
-    setReviewActionError(null)
-    setDeletingReviewId(review.id)
-
-    try {
-      await deleteReview(review.id)
-      reload()
-    } catch (err) {
-      setReviewActionError(err)
-    } finally {
-      setDeletingReviewId(null)
     }
   }
 
@@ -94,7 +75,7 @@ export default function ProductDetailPage({ userId, onCartChange }) {
 
                 {data.product.stock > 0 ? (
                   <span className="badge-instock">
-                    ✓ Stok tersedia: {data.product.stock} unit
+                     Stok tersedia: {data.product.stock} unit
                   </span>
                 ) : (
                   <span className="badge-outofstock">✗ Stok Habis</span>
@@ -145,12 +126,6 @@ export default function ProductDetailPage({ userId, onCartChange }) {
 
             {data.reviews ? (
               <>
-                {reviewActionError && (
-                  <p className="alert alert-error">
-                    {describeError(reviewActionError)}
-                  </p>
-                )}
-
                 <ul className="reviews">
                   {data.reviews.reviews.map((review) => (
                     <li key={review.id}>
@@ -168,20 +143,6 @@ export default function ProductDetailPage({ userId, onCartChange }) {
                         User {review.user_id},{' '}
                         {new Date(review.created_at).toLocaleDateString('id-ID')}
                       </small>
-                      {review.user_id === userId && (
-                        <div>
-                          <button
-                            type="button"
-                            className="btn-danger review-delete-button"
-                            disabled={deletingReviewId === review.id}
-                            onClick={() => handleDeleteReview(review)}
-                          >
-                            {deletingReviewId === review.id
-                              ? 'Menghapus...'
-                              : 'Hapus Ulasan'}
-                          </button>
-                        </div>
-                      )}
                     </li>
                   ))}
 

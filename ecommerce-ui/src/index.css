@@ -744,12 +744,6 @@ tbody tr:hover { background: #fafaf8; }
 
 .reviews li:last-child { border-bottom: none; }
 
-.review-delete-button {
-  margin-top: 0.6rem;
-  padding: 0.45rem 1rem;
-  font-size: 0.8rem;
-}
-
 /* ── Review / Review form ───────────────────────────── */
 .form {
   display: grid;

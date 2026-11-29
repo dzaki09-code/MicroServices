@@ -29,7 +29,7 @@ export default function ProductCard({ product }) {
         <p className="price">{formatRupiah(price)}</p>
 
         {stock > 0 ? (
-          <span className="badge-instock">✓ Stok: {stock} unit</span>
+          <span className="badge-instock">Stok: {stock} unit</span>
         ) : (
           <span className="badge-outofstock">✗ Stok Habis</span>
         )}
