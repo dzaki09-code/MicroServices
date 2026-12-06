@@ -190,6 +190,9 @@ services:
       - product-service
       - cart-service
       - review-service
+      - order-service
+    networks:
+      - microservices-network
 
 # ==========================================
 # PERSISTENT DATABASE VOLUMES

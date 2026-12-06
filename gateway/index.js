@@ -45,7 +45,7 @@ const loginLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
-    message: 'Terlalu banyak percobaan login, coba lagi sebentar lagi',
+    message: 'Terlalu banyak percobaan login, coba lagi nanti',
   },
 })
 

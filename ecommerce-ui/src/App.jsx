@@ -1,13 +1,17 @@
 // src/App.jsx
-// Kerangka aplikasi: navigasi dan peta halaman (routes).
-import { Route, Routes } from 'react-router-dom'
+// Kerangka aplikasi: navigasi, peta halaman (routes), dan footer.
+import { Link, Route, Routes } from 'react-router-dom'
 import AuthProvider from './auth/AuthProvider'
+import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import RequireAuth from './components/RequireAuth'
 import CartPage from './pages/CartPage'
 import LoginPage from './pages/LoginPage'
+import OrderDetailPage from './pages/OrderDetailPage'
+import OrdersPage from './pages/OrdersPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import ProductListPage from './pages/ProductListPage'
+
 export default function App() {
   return (
     <AuthProvider>
@@ -25,9 +29,37 @@ export default function App() {
               </RequireAuth>
             }
           />
-          <Route path="*" element={<p>Halaman tidak ditemukan.</p>} />
+          <Route
+            path="/orders"
+            element={
+              <RequireAuth>
+                <OrdersPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <RequireAuth>
+                <OrderDetailPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <div className="empty-state">
+                <h2>Halaman tidak ditemukan</h2>
+                <p className="muted">Alamat yang Anda tuju tidak tersedia.</p>
+                <Link to="/" className="btn-primary">
+                  Kembali ke Beranda
+                </Link>
+              </div>
+            }
+          />
         </Routes>
       </main>
+      <Footer />
     </AuthProvider>
   )
 }

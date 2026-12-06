@@ -2,7 +2,7 @@
 // Pembungkus fetch yang dipakai semua client API: token login, timeout, parsing JSON,
 // dan penyeragaman error menjadi satu bentuk (ApiError).
 import { tokenStore } from '../auth/tokenStore'
-const TIMEOUT_MS = 5000
+const TIMEOUT_MS = 10000
 export class ApiError extends Error {
     constructor(message, { status = 0, errors = null } = {}) {
         super(message)

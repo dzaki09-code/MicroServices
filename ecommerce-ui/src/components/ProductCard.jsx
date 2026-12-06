@@ -8,8 +8,8 @@ export default function ProductCard({ product }) {
   const { id, name, price, stock, rating, image } = product
 
   return (
-    <article className="card">
-      <div className="card-img">
+    <article className="product-card">
+      <Link to={`/products/${id}`} className="product-card-media" aria-label={name}>
         {image ? (
           <img
             src={getProductImageSrc(image)}
@@ -19,29 +19,32 @@ export default function ProductCard({ product }) {
         ) : (
           <span className="image-missing">Gambar tidak tersedia</span>
         )}
-      </div>
+      </Link>
 
-      <div className="card-body">
-        <h3>
-          <Link to={`/products/${id}`}>{name}</Link>
-        </h3>
+      <div className="product-card-body">
+        <div className="product-card-top">
+          <h3 className="product-card-title">
+            <Link to={`/products/${id}`}>{name}</Link>
+          </h3>
+          {stock > 0 ? (
+            <span className="stock-pill in-stock">Stok {stock}</span>
+          ) : (
+            <span className="stock-pill out-stock">Habis</span>
+          )}
+        </div>
 
-        <p className="price">{formatRupiah(price)}</p>
+        <p className="product-card-price">{formatRupiah(price)}</p>
 
-        {stock > 0 ? (
-          <span className="badge-instock">Stok: {stock} unit</span>
-        ) : (
-          <span className="badge-outofstock">✗ Stok Habis</span>
-        )}
-
-        {rating ? (
-          <StarRating
-            average={rating.average_rating}
-            total={rating.total_reviews}
-          />
-        ) : (
-          <span className="muted">Belum ada ulasan</span>
-        )}
+        <div className="product-card-rating">
+          {rating ? (
+            <StarRating
+              average={rating.average_rating}
+              total={rating.total_reviews}
+            />
+          ) : (
+            <span className="muted">Belum ada ulasan</span>
+          )}
+        </div>
       </div>
     </article>
   )

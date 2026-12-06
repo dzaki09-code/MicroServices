@@ -10,6 +10,7 @@ use App\Http\Requests\UserOrdersRequest;
 use App\Services\OrderService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -53,12 +54,18 @@ class OrderController extends Controller
         }
     }
 
-    public function show(int $id, OrderService $orderService): JsonResponse
+    public function show(Request $request, int $id, OrderService $orderService): JsonResponse
     {
         try {
+            $order = $orderService->getOrder($id);
+
+            if ($denied = $this->authorizeOrderAccess($request, $order->user_id)) {
+                return $denied;
+            }
+
             return response()->json([
                 'message' => 'Detail pesanan berhasil diambil.',
-                'data' => $orderService->getOrder($id),
+                'data' => $order,
             ]);
         } catch (Throwable $e) {
             return $this->exceptionResponse($e);
@@ -85,9 +92,15 @@ class OrderController extends Controller
         }
     }
 
-    public function pay(int $id, OrderService $orderService): JsonResponse
+    public function pay(Request $request, int $id, OrderService $orderService): JsonResponse
     {
         try {
+            $existing = $orderService->getOrder($id);
+
+            if ($denied = $this->authorizeOrderAccess($request, $existing->user_id)) {
+                return $denied;
+            }
+
             return response()->json([
                 'message' => 'Pembayaran berhasil.',
                 'data' => $orderService->pay($id),
@@ -95,6 +108,26 @@ class OrderController extends Controller
         } catch (Throwable $e) {
             return $this->exceptionResponse($e);
         }
+    }
+
+    private function authorizeOrderAccess(Request $request, int $ownerId): ?JsonResponse
+    {
+        $headerUserId = $request->header('X-User-Id');
+
+        if ($headerUserId === null || $headerUserId === '') {
+            return null;
+        }
+
+        $role = $request->header('X-User-Role');
+
+        if ($role === 'admin' || (int) $headerUserId === $ownerId) {
+            return null;
+        }
+
+        return response()->json([
+            'message' => 'Kamu tidak boleh mengakses pesanan milik user lain.',
+            'data' => null,
+        ], 403);
     }
 
     private function exceptionResponse(Throwable $exception): JsonResponse

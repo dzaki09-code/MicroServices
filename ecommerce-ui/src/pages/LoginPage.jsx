@@ -31,35 +31,58 @@ export default function LoginPage() {
   }
 
   return (
-    <section>
-      <h1>Masuk</h1>
-      {notice && <p className="alert alert-info">{notice}</p>}
-      <form className="form" onSubmit={handleSubmit}>
-        <label>
-          Username
-          <input
-            value={username}
-            autoComplete="username"
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            autoComplete="current-password"
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {error && <p className="alert alert-error">{describeError(error)}</p>}
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Memeriksa...' : 'Masuk'}
-        </button>
-      </form>
-      <p className="muted">Akun contoh: budi, siti, atau admin. Password: rahasia123</p>
+    <section className="auth-wrapper">
+      <div className="auth-card">
+        <span className="eyebrow">Selamat Datang</span>
+        <h1>Masuk ke Akun</h1>
+        <p className="muted auth-subtitle">
+          Masuk untuk mengelola keranjang, melakukan checkout, dan memantau pesanan Anda.
+        </p>
+
+        {notice && (
+          <p className="alert alert-info" role="status">
+            {notice}
+          </p>
+        )}
+
+        <form className="form" onSubmit={handleSubmit}>
+          <div className="form-field">
+            <label htmlFor="login-username">Username</label>
+            <input
+              id="login-username"
+              value={username}
+              autoComplete="username"
+              placeholder="Masukkan username"
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              value={password}
+              autoComplete="current-password"
+              placeholder="Masukkan password"
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="alert alert-error" role="alert">
+              {describeError(error)}
+            </p>
+          )}
+
+          <button type="submit" className="btn-primary btn-full" disabled={submitting}>
+            {submitting ? 'Memeriksa...' : 'Masuk'}
+          </button>
+        </form>
+
+      </div>
     </section>
   )
 }
