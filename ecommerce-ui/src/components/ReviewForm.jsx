@@ -4,10 +4,14 @@
 // Mengirim ke review-service lewat reviewApi.
 
 import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { createReview } from '../api/reviewApi'
 import { describeError } from '../utils/format'
 
-export default function ReviewForm({ productId, userId, onCreated }) {
+export default function ReviewForm({ productId, onCreated }) {
+  const { user } = useAuth()
+  const location = useLocation()
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -20,7 +24,7 @@ export default function ReviewForm({ productId, userId, onCreated }) {
     setError(null)
 
     try {
-      await createReview({ productId, userId, rating, comment })
+      await createReview({ productId, userId: user.id, rating, comment })
 
       setComment('')
       onCreated() // beri tahu halaman induk supaya daftar review dimuat ulang
@@ -29,6 +33,16 @@ export default function ReviewForm({ productId, userId, onCreated }) {
     } finally {
       setSubmitting(false)
     }
+  }
+  if (!user) {
+    return (
+      <p className="muted">
+        <Link to="/login" state={{ from: location.pathname }}>
+          Masuk
+        </Link>{' '}
+        untuk menulis review.
+      </p>
+    )
   }
 
   return (

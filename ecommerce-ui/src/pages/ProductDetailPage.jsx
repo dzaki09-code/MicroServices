@@ -1,17 +1,22 @@
 // src/pages/ProductDetailPage.jsx
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { getProductDetail } from '../api/aggregate'
 import { addToCart } from '../api/cartApi'
 import AsyncView from '../components/AsyncView'
 import ReviewForm from '../components/ReviewForm'
 import StarRating from '../components/StarRating'
+import { deleteProduct } from '../api/productApi'
 import { useAsync } from '../hooks/useAsync'
 import { describeError, formatRupiah } from '../utils/format'
 import { getProductImageSrc } from '../utils/productImage'
 
-export default function ProductDetailPage({ userId, onCartChange }) {
+export default function ProductDetailPage() {
   const { id } = useParams()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const { loading, data, error, reload } = useAsync(
     () => getProductDetail(id),
@@ -22,14 +27,30 @@ export default function ProductDetailPage({ userId, onCartChange }) {
   const [cartMessage, setCartMessage] = useState(null)
 
   async function handleAddToCart() {
+    // Belum login: arahkan ke halaman login, lalu kembali ke produk ini.
+    if (!user) {
+      navigate('/login', { state: { from: location.pathname } })
+      return
+    }
     const amount = Math.max(1, Number(quantity) || 1)
     try {
-      await addToCart(userId, Number(id), amount)
+      await addToCart(user.id, Number(id), amount)
       setCartMessage({
         type: 'success',
         text: '✅ Produk berhasil ditambahkan ke keranjang!',
       })
-      if (onCartChange) await onCartChange()
+    } catch (err) {
+      setCartMessage({
+        type: 'error',
+        text: describeError(err),
+      })
+    }
+  }
+  
+  async function handleDelete() {
+    try {
+      await deleteProduct(id)
+      navigate('/')
     } catch (err) {
       setCartMessage({
         type: 'error',
@@ -75,7 +96,7 @@ export default function ProductDetailPage({ userId, onCartChange }) {
 
                 {data.product.stock > 0 ? (
                   <span className="badge-instock">
-                     Stok tersedia: {data.product.stock} unit
+                    Stok tersedia: {data.product.stock} unit
                   </span>
                 ) : (
                   <span className="badge-outofstock">✗ Stok Habis</span>
@@ -111,6 +132,14 @@ export default function ProductDetailPage({ userId, onCartChange }) {
                   >
                     🛒 Masukkan ke Keranjang
                   </button>
+                  {user?.role == 'admin' && (
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={handleDelete}>
+                      🗑️ Hapus Produk
+                    </button>
+                  )}
                 </div>
 
                 {cartMessage && (
@@ -161,7 +190,6 @@ export default function ProductDetailPage({ userId, onCartChange }) {
 
             <ReviewForm
               productId={Number(id)}
-              userId={userId}
               onCreated={reload}
             />
           </>

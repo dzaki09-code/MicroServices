@@ -10,3 +10,6 @@ export const getProducts = () =>
 
 export const getProduct = (id) =>
     request(BASE_URL, `/products/${id}`).then((res) => res.data)
+
+export const deleteProduct = (id) =>
+    request(BASE_URL, `/products/${id}`, { method: 'DELETE' })

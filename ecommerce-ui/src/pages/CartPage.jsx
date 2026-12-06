@@ -1,6 +1,8 @@
 // src/pages/CartPage.jsx
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { getCartDetail } from '../api/aggregate'
 import {
   clearCart,
@@ -11,11 +13,11 @@ import AsyncView from '../components/AsyncView'
 import { useAsync } from '../hooks/useAsync'
 import { describeError, formatRupiah } from '../utils/format'
 
-export default function CartPage({ userId, onCartChange }) {
-  const { loading, data, error, reload } = useAsync(
-    () => getCartDetail(userId),
-    [userId]
-  )
+export default function CartPage() {
+  const { user } = useAuth()
+  const userId = user.id // halaman ini hanya bisa dibuka setelah login (lihat RequireAuth)
+  const { loading, data, error, reload } = useAsync(() => getCartDetail(userId), [userId])
+  // ...sisanya tetap
 
   const [actionError, setActionError] = useState(null)
 
@@ -24,7 +26,6 @@ export default function CartPage({ userId, onCartChange }) {
     try {
       await action()
       reload()
-      if (onCartChange) await onCartChange()
     } catch (err) {
       setActionError(err)
     }
@@ -115,8 +116,8 @@ export default function CartPage({ userId, onCartChange }) {
                       <td>
                         {item.product
                           ? formatRupiah(
-                              Number(item.product.price) * item.quantity
-                            )
+                            Number(item.product.price) * item.quantity
+                          )
                           : '-'}
                       </td>
 
