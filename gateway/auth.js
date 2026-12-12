@@ -7,7 +7,7 @@ const SECRET = process.env.JWT_SECRET
 
 if (!SECRET) {
     console.error(
-        'JWT_SECRET belum diisi. Isi dulu di file .env, lalu jalankan ulang gateway.'
+        'JWT_SECRET belum diisi. Isi dulu di gateway/.env, lalu jalankan ulang gateway.'
     )
     process.exit(1)
 }

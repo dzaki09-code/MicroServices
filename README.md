@@ -27,13 +27,22 @@ Prasyarat: Git, Docker Desktop atau Docker Engine, dan Docker Compose v2.
 Perintah `docker compose` bisa dijalankan dari PowerShell atau Git Bash. Contoh
 `curl` di README memakai sintaks Bash; di Windows jalankan contoh tersebut dari
 Git Bash atau WSL, karena `curl` di Windows PowerShell memiliki sintaks berbeda.
+Sebelum menjalankan Compose, buat `gateway/.env` dari template dan isi
+`JWT_SECRET` dengan nilai acak yang kuat:
 
 ```sh
 git clone https://github.com/dzaki09-code/MicroServices.git
 cd MicroServices
+cp gateway/.env.example gateway/.env
+# Isi JWT_SECRET di gateway/.env sebelum menjalankan Compose.
 docker compose up --build -d
 docker compose ps
 ```
+
+Di PowerShell, gunakan
+`Copy-Item gateway/.env.example gateway/.env` sebagai pengganti `cp`.
+Compose memuat konfigurasi JWT langsung dari `gateway/.env`; `.env` di root
+tidak diperlukan.
 
 Tunggu sampai service/database dengan health check berstatus `healthy`.
 `review-service` tidak memiliki health check Compose; pastikan statusnya
@@ -66,6 +75,17 @@ npm run dev -- --host 0.0.0.0
 
 Buka `http://localhost:5173`. Perintah ini hanya menjalankan UI demo; backend
 tetap dijalankan melalui Docker Compose seperti langkah di atas.
+
+UI juga bisa dijalankan sebagai container development:
+
+```sh
+docker build -t microservices-ecommerce-ui ./ecommerce-ui
+docker run --rm -p 5173:5173 microservices-ecommerce-ui
+```
+
+Buka `http://localhost:5173`. URL API ditetapkan saat build; default-nya
+mengarah ke Gateway di `http://localhost:8080`. Untuk mengganti URL, berikan
+build argument seperti `--build-arg VITE_PRODUCT_URL=http://localhost:8080`.
 
 ## API
 
@@ -186,7 +206,9 @@ lokal. Nama host database/service hanya berfungsi di network Compose.
 | Review DB | `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD` |
 | Order API | `APP_ENV`, `APP_DEBUG`, `APP_URL`, `LOG_CHANNEL`, `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION`, `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `CART_SERVICE_URL`, `PRODUCT_SERVICE_URL` |
 | Order DB | `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` |
+| Gateway | `JWT_SECRET` (wajib), `JWT_EXPIRES_IN` (opsional; default `15m`), `PRODUCT_URL`, `CART_URL`, `REVIEW_URL`, `ORDER_URL` |
 
+`gateway/.env.example`: `JWT_SECRET`. Isi nilainya sebelum menjalankan Gateway.
 `product-service/.env.example`: `PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.
 `.env.example` Cart/Order memuat variabel Laravel tambahan: `APP_NAME`, `APP_ENV`,
 `APP_KEY`, `APP_DEBUG`, `APP_URL`, `APP_LOCALE`, `APP_FALLBACK_LOCALE`,
